@@ -1,6 +1,18 @@
 import { FormControl, InputLabel, MenuItem, Select } from "@mui/material";
 
-const NavbarSelectBox = () => {
+interface NavbarSelectBoxPropsType {
+  location: string;
+  locations: string[];
+  loading: boolean;
+  onLocationChange: (value: string) => void;
+}
+
+const NavbarSelectBox = ({
+  location,
+  locations,
+  loading,
+  onLocationChange,
+}: NavbarSelectBoxPropsType) => {
   return (
     <FormControl
       sx={{
@@ -13,16 +25,17 @@ const NavbarSelectBox = () => {
         },
       }}
     >
-      <InputLabel id="demo-simple-select-label">
-        Search Your Location
+      <InputLabel id="location-select-label">
+        {loading ? "Loading..." : "Search Your Location"}
       </InputLabel>
 
       <Select
-        labelId="demo-simple-select-label"
-        id="demo-simple-select"
-        // value={location}
-        // onChange={handleChange}
-        label="Search Your Location"
+        labelId="location-select-label"
+        id="location-select"
+        value={location}
+        disabled={loading}
+        onChange={(e) => onLocationChange(e.target.value)}
+        label={loading ? "Loading..." : "Search Your Location"}
         sx={{
           height: "40px",
           "& .MuiSelect-select": {
@@ -35,9 +48,16 @@ const NavbarSelectBox = () => {
         <MenuItem value="">
           <em>None</em>
         </MenuItem>
-        <MenuItem value={10}>San Francisco</MenuItem>
-        <MenuItem value={20}>Tehran</MenuItem>
-        <MenuItem value={30}>Thirty</MenuItem>
+
+        {location && !locations.includes(location) && (
+          <MenuItem value={location}>{location}</MenuItem>
+        )}
+
+        {locations.map((city) => (
+          <MenuItem key={city} value={city}>
+            {city}
+          </MenuItem>
+        ))}
       </Select>
     </FormControl>
   );
