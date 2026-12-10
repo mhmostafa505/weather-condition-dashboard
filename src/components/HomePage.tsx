@@ -1,9 +1,10 @@
+import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
 import Navbar from "./Navbar";
 import CurrentWeatherBox from "./CurrentWeatherBox";
 import Footer from "./Footer";
-import { useEffect, useState } from "react";
-import { getUserLocation } from "../utils/getUserLocation";
 import { useReverseGeocoding } from "../hooks/useReverseGeocoding";
+import { getUserLocation } from "../utils/getUserLocation";
 
 const locations = ["San Francisco", "Tehran", "Berlin"];
 
@@ -13,10 +14,11 @@ const HomePage = () => {
   const [isGettingCoordinates, setIsGettingCoordinates] = useState(true);
   const [manualLocation, setManualLocation] = useState<string | null>(null);
 
-  const { data: location, isLoading: isGeocodingLoading } = useReverseGeocoding(
-    lat,
-    lon,
-  );
+  const {
+    data: location,
+    isLoading: isGeocodingLoading,
+    isError: isGeocodingError,
+  } = useReverseGeocoding(lat, lon);
 
   const userCity = location?.[0]?.name;
 
@@ -39,6 +41,13 @@ const HomePage = () => {
     fetchLocation();
   }, []);
 
+  // Error Handling
+  useEffect(() => {
+    if (isGeocodingError) {
+      toast.error("Something went wrong while getting your location!");
+    }
+  }, [isGeocodingError]);
+
   const isLoading =
     isGettingCoordinates ||
     (lat !== null && lon !== null && isGeocodingLoading);
@@ -51,8 +60,13 @@ const HomePage = () => {
         loading={isLoading}
         onLocationChange={setManualLocation}
       />
-      <main className="min-h-160.75 py-6">
-        <CurrentWeatherBox />
+      <main className="min-h-160.75 py-6 px-6">
+        <CurrentWeatherBox
+          location={selectedLocation}
+          loading={isLoading}
+          lat={lat}
+          lon={lon}
+        />
       </main>
       <Footer />
     </div>

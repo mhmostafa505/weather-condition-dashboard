@@ -1,19 +1,10 @@
+import { todayDate } from "../contents/date";
 import footerLogo from "../assets/img/footer-logo.svg";
 import MailOutlinedIcon from "@mui/icons-material/MailOutlined";
 import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
 
 const Footer = () => {
-  const now = new Date();
-
-  const hours = now.getHours();
-  const minutes = now.getMinutes();
-
-  const day = now.toLocaleDateString("en-US", { weekday: "long" });
-  const dateDay = now.getDate();
-  const dateMonth = now.toLocaleDateString("en-US", { month: "long" });
-  const dateYear = now.getFullYear();
-
-  const fullDate = `${hours}:${minutes} . ${day} ${dateDay} ${dateMonth} ${dateYear}`;
+  const fullDate = `${todayDate.hours}:${todayDate.minutes} . ${todayDate.day} ${todayDate.dateDay} ${todayDate.dateMonth} ${todayDate.dateYear}`;
 
   return (
     <footer className="flex justify-between items-center px-6 py-3 bg-[linear-gradient(to_right,#F3FAFE,#CCDDDD9E,#F3FAFE)] shadow-[0px_4px_10px_0px_rgba(0,0,0,0.15)]">

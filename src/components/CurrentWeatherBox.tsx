@@ -1,5 +1,171 @@
-const CurrentWeatherBox = () => {
-  return <div>CurrentWeather</div>;
+import toast from "react-hot-toast";
+import { Box, Skeleton } from "@mui/material";
+import { useCurrentWeatherData } from "../hooks/useCurrentWeatherData";
+import { todayDate } from "../contents/date";
+import LocationPinIcon from "@mui/icons-material/LocationPin";
+import { imageUrl } from "../utils/chooseWeatherImage";
+import { useThreeHourlyForecast } from "../hooks/useThreeHourlyForecast";
+import { getDailyTemperatures } from "../utils/getDailyTemps";
+import { useEffect } from "react";
+
+interface CurrentWeatherBoxPropsType {
+  location: string;
+  loading: boolean;
+  lat: number | null;
+  lon: number | null;
+}
+
+const CurrentWeatherBox = ({
+  location,
+  loading,
+  lat,
+  lon,
+}: CurrentWeatherBoxPropsType) => {
+  const {
+    data: currentWeatherData,
+    isLoading: currentWeatherDataLoading,
+    isError: isCurrentWeatherError,
+  } = useCurrentWeatherData(lat, lon);
+  const {
+    data: threeHourlyForecastData,
+    isLoading: threeHourlyForecastDataLoading,
+    isError: isThreeHourlyForecastError,
+  } = useThreeHourlyForecast(lat, lon);
+
+  const timezoneOffset = threeHourlyForecastData?.city.timezone;
+
+  const { minTemp, maxTemp } =
+    threeHourlyForecastData && timezoneOffset !== undefined
+      ? getDailyTemperatures({
+          forecastList: threeHourlyForecastData.list,
+          timezoneOffset,
+        })
+      : { minTemp: null, maxTemp: null };
+
+  // Error Handling
+  useEffect(() => {
+    if (isCurrentWeatherError || isThreeHourlyForecastError) {
+      toast.error("Something went wrong while fetching weather data!");
+    }
+  }, [isCurrentWeatherError, isThreeHourlyForecastError]);
+
+  return loading ||
+    currentWeatherDataLoading ||
+    threeHourlyForecastDataLoading ? (
+    <Box
+      sx={{
+        bgcolor: "#E1E9EE",
+        py: "20px",
+        px: "24px",
+        borderRadius: "24px",
+        display: "flex",
+        flexDirection: "column",
+        gap: 2,
+      }}
+    >
+      <Skeleton variant="rounded" width={173} height={38} />
+      <Skeleton variant="text" width={150} height={40} />
+      <Skeleton variant="text" width={220} height={25} />
+      <Skeleton variant="text" width={120} height={40} />
+      <Skeleton variant="text" width={160} height={25} />
+    </Box>
+  ) : !location || lat === null || lon === null ? (
+    <Box
+      component="section"
+      sx={{
+        bgcolor: "#E1E9EE",
+        py: "20px",
+        px: "24px",
+        borderRadius: "24px",
+        boxShadow: "0px 4px 10px 0px rgba(0,0,0,0.15)",
+      }}
+    >
+      You Haven't Selected Your Location!
+    </Box>
+  ) : (
+    <Box
+      component="section"
+      sx={{
+        display: "flex",
+        justifyContent: "space-between",
+        alignItems: "center",
+        maxWidth: "607px",
+        bgcolor: "#E1E9EE",
+        py: "20px",
+        px: "24px",
+        borderRadius: "24px",
+        boxShadow: "0px 4px 10px 0px rgba(0,0,0,0.15)",
+      }}
+    >
+      <div className="flex flex-col items-start justify-center gap-4">
+        {/* Location */}
+        <Box
+          component="div"
+          sx={{
+            bgcolor: "#CDD9E0",
+            color: "#3D4852",
+            fontSize: "16px",
+            minWidth: "173px",
+            py: "10px",
+            px: "13px",
+            borderRadius: "50px",
+          }}
+        >
+          <LocationPinIcon className="mr-2" />
+          {location}
+        </Box>
+
+        {/* Date */}
+        <div className="flex flex-col items-start justify-center gap-1">
+          <h2 className="font-medium text-[32px] text-[#003464]">
+            {todayDate.day}
+          </h2>
+          <div className="flex items-center gap-5 text-[#003464]">
+            <p>
+              {todayDate.dateDay} {todayDate.dateMonth}, {todayDate.dateYear}
+            </p>
+            <p>{todayDate.time12}</p>
+          </div>
+        </div>
+
+        {/* Temperature */}
+        <div className="flex flex-col items-start justify-center gap-1">
+          <h2 className="font-medium text-[40px] text-[#003464]">
+            {currentWeatherData.main.temp} &deg;C
+          </h2>
+          <div className="flex items-center gap-5 text-[#003464]">
+            {/* Max Temp */}
+            {maxTemp !== null ? (
+              <p>High: {maxTemp.toFixed(1)}</p>
+            ) : (
+              <p>High: {currentWeatherData.main.temp_max}</p>
+            )}
+
+            {/* Min Temp */}
+            {minTemp !== null ? (
+              <p>Low: {minTemp.toFixed(1)}</p>
+            ) : (
+              <p>Low: {currentWeatherData.main.temp_min}</p>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div className="flex flex-col items-start gap-2">
+        <img
+          src={imageUrl(currentWeatherData.weather[0].main)}
+          alt={imageUrl(currentWeatherData.weather[0].main)}
+          className="w-38.75 h-28.75"
+        />
+        <h2 className="text-[32px] text-[#003464]">
+          {currentWeatherData.weather[0].main}
+        </h2>
+        <h4 className="text-base text-[#003464]">
+          Feels Like {currentWeatherData.main.feels_like}
+        </h4>
+      </div>
+    </Box>
+  );
 };
 
 export default CurrentWeatherBox;
