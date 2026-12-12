@@ -2,23 +2,53 @@ import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import Navbar from "./Navbar";
 import CurrentWeatherBox from "./CurrentWeatherBox";
+import AvgMonthlyTempBox from "./AvgMonthlyTempBox";
 import Footer from "./Footer";
 import { useReverseGeocoding } from "../hooks/useReverseGeocoding";
 import { getUserLocation } from "../utils/getUserLocation";
-
-const locations = ["San Francisco", "Tehran", "Berlin"];
+import { locations } from "../contents/location";
 
 const HomePage = () => {
   const [lat, setLat] = useState<number | null>(null);
   const [lon, setLon] = useState<number | null>(null);
   const [isGettingCoordinates, setIsGettingCoordinates] = useState(true);
   const [manualLocation, setManualLocation] = useState<string | null>(null);
+  const [userCoordinates, setUserCoordinates] = useState<{
+    latitude: number;
+    longitude: number;
+  } | null>(null);
 
   const {
     data: location,
     isLoading: isGeocodingLoading,
     isError: isGeocodingError,
   } = useReverseGeocoding(lat, lon);
+
+  const handleLocationChange = (value: string) => {
+    // Return to user's location
+    if (!value) {
+      setManualLocation(null);
+
+      if (userCoordinates) {
+        setLat(userCoordinates.latitude);
+        setLon(userCoordinates.longitude);
+      } else {
+        setLat(null);
+        setLon(null);
+      }
+
+      return;
+    }
+
+    // Find selected city
+    const selectedCity = locations.find((city) => city.name === value);
+
+    if (!selectedCity) return;
+
+    setManualLocation(selectedCity.name);
+    setLat(selectedCity.lat);
+    setLon(selectedCity.lon);
+  };
 
   const userCity = location?.[0]?.name;
 
@@ -28,6 +58,8 @@ const HomePage = () => {
     const fetchLocation = async () => {
       try {
         const coordinates = await getUserLocation();
+
+        setUserCoordinates(coordinates);
 
         setLat(coordinates.latitude);
         setLon(coordinates.longitude);
@@ -58,15 +90,23 @@ const HomePage = () => {
         location={selectedLocation}
         locations={locations}
         loading={isLoading}
-        onLocationChange={setManualLocation}
+        onLocationChange={handleLocationChange}
       />
       <main className="min-h-160.75 py-6 px-6">
-        <CurrentWeatherBox
-          location={selectedLocation}
-          loading={isLoading}
-          lat={lat}
-          lon={lon}
-        />
+        <div className="flex justify-center items-start gap-10.25 w-full">
+          <CurrentWeatherBox
+            location={selectedLocation}
+            loading={isLoading}
+            lat={lat}
+            lon={lon}
+          />
+          <AvgMonthlyTempBox
+            location={selectedLocation}
+            loading={isLoading}
+            lat={lat}
+            lon={lon}
+          />
+        </div>
       </main>
       <Footer />
     </div>

@@ -1,10 +1,11 @@
 import NavbarSelectBox from "./NavbarSelectBox";
 import NavbarSetting from "./NavbarSetting";
+import type { LocationType } from "../types/locationsType";
 import logo from "../assets/img/logo.svg";
 
 interface NavbarPropsType {
   location: string;
-  locations: string[];
+  locations: LocationType[];
   loading: boolean;
   onLocationChange: (value: string) => void;
 }

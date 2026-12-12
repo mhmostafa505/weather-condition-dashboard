@@ -1,12 +1,12 @@
+import { useEffect } from "react";
 import toast from "react-hot-toast";
 import { Box, Skeleton } from "@mui/material";
-import { useCurrentWeatherData } from "../hooks/useCurrentWeatherData";
-import { todayDate } from "../contents/date";
 import LocationPinIcon from "@mui/icons-material/LocationPin";
-import { imageUrl } from "../utils/chooseWeatherImage";
+import { useCurrentWeatherData } from "../hooks/useCurrentWeatherData";
 import { useThreeHourlyForecast } from "../hooks/useThreeHourlyForecast";
+import { getLocationDate } from "../utils/getLocationDate";
 import { getDailyTemperatures } from "../utils/getDailyTemps";
-import { useEffect } from "react";
+import { imageUrl } from "../utils/chooseWeatherImage";
 
 interface CurrentWeatherBoxPropsType {
   location: string;
@@ -32,7 +32,10 @@ const CurrentWeatherBox = ({
     isError: isThreeHourlyForecastError,
   } = useThreeHourlyForecast(lat, lon);
 
-  const timezoneOffset = threeHourlyForecastData?.city.timezone;
+  const timezoneOffset = currentWeatherData?.timezone;
+
+  const locationDate =
+    timezoneOffset !== undefined ? getLocationDate({ timezoneOffset }) : null;
 
   const { minTemp, maxTemp } =
     threeHourlyForecastData && timezoneOffset !== undefined
@@ -52,27 +55,79 @@ const CurrentWeatherBox = ({
   return loading ||
     currentWeatherDataLoading ||
     threeHourlyForecastDataLoading ? (
+    // Skeleton Loading
     <Box
       sx={{
+        width: "607px",
+        minWidth: "607px",
+        flex: "0 0 607px",
+        boxSizing: "border-box",
+        minHeight: "284px",
         bgcolor: "#E1E9EE",
         py: "20px",
         px: "24px",
         borderRadius: "24px",
         display: "flex",
-        flexDirection: "column",
-        gap: 2,
+        justifyContent: "space-between",
+        alignItems: "center",
       }}
     >
-      <Skeleton variant="rounded" width={173} height={38} />
-      <Skeleton variant="text" width={150} height={40} />
-      <Skeleton variant="text" width={220} height={25} />
-      <Skeleton variant="text" width={120} height={40} />
-      <Skeleton variant="text" width={160} height={25} />
+      {/* Left Column */}
+      <Box
+        sx={{
+          display: "flex",
+          flexDirection: "column",
+          gap: 2,
+        }}
+      >
+        {/* Location */}
+        <Skeleton variant="rounded" width={173} height={38} />
+
+        {/* Date */}
+        <Box>
+          <Skeleton variant="text" width={150} height={48} />
+          <Box sx={{ display: "flex", gap: 2 }}>
+            <Skeleton variant="text" width={110} height={25} />
+            <Skeleton variant="text" width={75} height={25} />
+          </Box>
+        </Box>
+
+        {/* Temperature */}
+        <Box>
+          <Skeleton variant="text" width={150} height={60} />
+          <Box sx={{ display: "flex", gap: 2 }}>
+            <Skeleton variant="text" width={65} height={25} />
+            <Skeleton variant="text" width={65} height={25} />
+          </Box>
+        </Box>
+      </Box>
+
+      {/* Right Column */}
+      <Box
+        sx={{
+          display: "flex",
+          flexDirection: "column",
+          gap: 3.5,
+        }}
+      >
+        {/* Weather Image */}
+        <Skeleton variant="rounded" width={168} height={128} />
+
+        {/* Weather Condition */}
+        <Box>
+          <Skeleton variant="text" width={140} height={42} />
+          <Skeleton variant="text" width={120} height={25} />
+        </Box>
+      </Box>
     </Box>
   ) : !location || lat === null || lon === null ? (
     <Box
       component="section"
       sx={{
+        width: "607px",
+        minWidth: "607px",
+        flex: "0 0 607px",
+        boxSizing: "border-box",
         bgcolor: "#E1E9EE",
         py: "20px",
         px: "24px",
@@ -89,7 +144,10 @@ const CurrentWeatherBox = ({
         display: "flex",
         justifyContent: "space-between",
         alignItems: "center",
-        maxWidth: "607px",
+        width: "607px",
+        minWidth: "607px",
+        flex: "0 0 607px",
+        boxSizing: "border-box",
         bgcolor: "#E1E9EE",
         py: "20px",
         px: "24px",
@@ -118,13 +176,14 @@ const CurrentWeatherBox = ({
         {/* Date */}
         <div className="flex flex-col items-start justify-center gap-1">
           <h2 className="font-medium text-[32px] text-[#003464]">
-            {todayDate.day}
+            {locationDate?.day}
           </h2>
           <div className="flex items-center gap-5 text-[#003464]">
             <p>
-              {todayDate.dateDay} {todayDate.dateMonth}, {todayDate.dateYear}
+              {locationDate?.dateDay} {locationDate?.dateMonth},{" "}
+              {locationDate?.dateYear}
             </p>
-            <p>{todayDate.time12}</p>
+            <p>{locationDate?.time12}</p>
           </div>
         </div>
 
@@ -151,18 +210,21 @@ const CurrentWeatherBox = ({
         </div>
       </div>
 
-      <div className="flex flex-col items-start gap-2">
+      {/* Weather Condition */}
+      <div className="flex flex-col items-start gap-7">
         <img
           src={imageUrl(currentWeatherData.weather[0].main)}
           alt={imageUrl(currentWeatherData.weather[0].main)}
-          className="w-38.75 h-28.75"
+          className="w-42 h-32"
         />
-        <h2 className="text-[32px] text-[#003464]">
-          {currentWeatherData.weather[0].main}
-        </h2>
-        <h4 className="text-base text-[#003464]">
-          Feels Like {currentWeatherData.main.feels_like}
-        </h4>
+        <div>
+          <h2 className="text-[32px] text-[#003464] mb-2">
+            {currentWeatherData.weather[0].main}
+          </h2>
+          <h4 className="text-base text-[#003464]">
+            Feels Like {currentWeatherData.main.feels_like}
+          </h4>
+        </div>
       </div>
     </Box>
   );

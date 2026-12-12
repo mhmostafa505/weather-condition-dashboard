@@ -1,8 +1,9 @@
 import { FormControl, InputLabel, MenuItem, Select } from "@mui/material";
+import type { LocationType } from "../types/locationsType";
 
 interface NavbarSelectBoxPropsType {
   location: string;
-  locations: string[];
+  locations: LocationType[];
   loading: boolean;
   onLocationChange: (value: string) => void;
 }
@@ -49,13 +50,13 @@ const NavbarSelectBox = ({
           <em>None</em>
         </MenuItem>
 
-        {location && !locations.includes(location) && (
+        {location && !locations.some((city) => city.name === location) && (
           <MenuItem value={location}>{location}</MenuItem>
         )}
 
         {locations.map((city) => (
-          <MenuItem key={city} value={city}>
-            {city}
+          <MenuItem key={city.name} value={city.name}>
+            {city.name}
           </MenuItem>
         ))}
       </Select>
