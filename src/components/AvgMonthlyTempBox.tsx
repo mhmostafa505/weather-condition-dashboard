@@ -5,6 +5,7 @@ import type { AnimatedLineProps } from "@mui/x-charts/LineChart";
 import { Box, Skeleton } from "@mui/material";
 import { useAvgDailyTempData } from "../hooks/useAvgDailyTempData";
 import { getAvgMonthlyTemp } from "../utils/getAvgMonthlyTemp";
+import { avgMonthlyTempResponsiveSx } from "../contents/avgMonthlyTempBoxContents";
 
 interface AvgMonthlyTempBoxPropsType {
   location: string;
@@ -46,67 +47,145 @@ const AvgMonthlyTempBox = ({
     : [];
 
   return loading || avgDailyTempLoading ? (
+    // Skeleton Loading
     <Box
       sx={{
-        width: "744",
-        minWidth: "744",
+        ...avgMonthlyTempResponsiveSx,
         height: "281px",
         minHeight: "281px",
         maxHeight: "281px",
-        flex: "0 0 744px",
-        boxSizing: "border-box",
-        bgcolor: "#E1E9EE",
-        py: "20px",
-        px: "24px",
+        bgcolor: "background.default",
+        p: "16px",
         borderRadius: "24px",
         display: "flex",
         flexDirection: "column",
-        gap: 2,
+        boxShadow: "0px 4px 10px 0px rgba(0,0,0,0.15)",
       }}
     >
-      <Skeleton variant="rounded" width={173} height={38} />
-      <Skeleton variant="text" width="100%" height={300} />
+      {/* Chart title */}
+      <Skeleton variant="text" width={235} height={27} sx={{ mb: "44px" }} />
+
+      {/* Chart area */}
+      <Box
+        sx={{
+          display: "flex",
+          flexDirection: "column",
+          flex: 1,
+          minHeight: 0,
+        }}
+      >
+        {/* Y-axis labels and grid lines */}
+        <Box
+          sx={{
+            display: "flex",
+            flex: 1,
+            gap: "22px",
+          }}
+        >
+          <Box
+            sx={{
+              width: "45px",
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "space-between",
+              pb: "4px",
+            }}
+          >
+            {[1, 2, 3, 4].map((item) => (
+              <Skeleton key={item} variant="text" width={35} height={15} />
+            ))}
+          </Box>
+
+          <Box
+            sx={{
+              flex: 1,
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "space-between",
+              pb: "4px",
+            }}
+          >
+            {[1, 2, 3, 4].map((item) => (
+              <Skeleton
+                key={item}
+                variant="rectangular"
+                width="100%"
+                height={1}
+                animation="wave"
+              />
+            ))}
+          </Box>
+        </Box>
+
+        {/* X-axis month labels */}
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "space-between",
+            ml: "67px",
+            mt: "12px",
+          }}
+        >
+          {Array.from({ length: 12 }, (_, index) => (
+            <Skeleton key={index} variant="text" width={25} height={15} />
+          ))}
+        </Box>
+      </Box>
     </Box>
   ) : !location || lat === null || lon === null ? (
     <Box
       component="section"
       sx={{
-        width: "744",
-        minWidth: "744",
+        ...avgMonthlyTempResponsiveSx,
         height: "281px",
         minHeight: "281px",
         maxHeight: "281px",
-        flex: "0 0 744px",
-        boxSizing: "border-box",
-        bgcolor: "#E1E9EE",
-        py: "20px",
+        bgcolor: "background.default",
+        py: "129px",
         px: "24px",
         borderRadius: "24px",
+        textAlign: "center",
         boxShadow: "0px 4px 10px 0px rgba(0,0,0,0.15)",
       }}
     >
       You Haven't Selected Your Location!
     </Box>
+  ) : !avgDailyTempData ? (
+    <Box
+      component="section"
+      sx={{
+        ...avgMonthlyTempResponsiveSx,
+        height: "281px",
+        minHeight: "281px",
+        maxHeight: "281px",
+        bgcolor: "background.default",
+        py: "129px",
+        px: "24px",
+        borderRadius: "24px",
+        textAlign: "center",
+        boxShadow: "0px 4px 10px 0px rgba(0,0,0,0.15)",
+      }}
+    >
+      Couldn't load weather data. Please try again.
+    </Box>
   ) : (
     <Box
       component="section"
       sx={{
-        width: "744",
-        minWidth: "744",
+        ...avgMonthlyTempResponsiveSx,
         height: "281px",
         minHeight: "281px",
         maxHeight: "281px",
-        flex: "0 0 744px",
-        boxSizing: "border-box",
-        bgcolor: "#E1E9EE",
+        bgcolor: "background.default",
         p: "16px",
         borderRadius: "24px",
         boxShadow: "0px 4px 10px 0px rgba(0,0,0,0.15)",
       }}
     >
-      <h3 className="font-bold text-[18px] text-[#1B2767] mb-11">
+      <h3 className="font-bold text-[18px] text-[#1B2767] dark:text-primary-text-dark mb-11">
         Average Monthly Temperature
       </h3>
+
       <LineChart
         xAxis={[
           {
@@ -116,7 +195,7 @@ const AvgMonthlyTempBox = ({
             disableLine: true,
             offset: 15.5,
             tickLabelStyle: {
-              fill: "#000000",
+              fill: "var(--mui-palette-text-primary)",
               fontSize: 12,
               fontWeight: 500,
             },
@@ -138,7 +217,7 @@ const AvgMonthlyTempBox = ({
             disableLine: true,
             offset: 22.5,
             tickLabelStyle: {
-              fill: "#000000",
+              fill: "var(--mui-palette-text-primary)",
               fontSize: 12,
               fontWeight: 500,
             },

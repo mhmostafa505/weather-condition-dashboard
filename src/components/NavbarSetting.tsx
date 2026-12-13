@@ -11,6 +11,7 @@ import {
   ToggleButtonGroup,
   Typography,
 } from "@mui/material";
+import { useColorScheme } from "@mui/material/styles";
 import SettingsIcon from "@mui/icons-material/Settings";
 import LightModeOutlinedIcon from "@mui/icons-material/LightModeOutlined";
 import DarkModeOutlinedIcon from "@mui/icons-material/DarkModeOutlined";
@@ -18,7 +19,7 @@ import LogoutOutlinedIcon from "@mui/icons-material/LogoutOutlined";
 
 const NavbarSetting = () => {
   const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
-  const [mode, setMode] = useState("Light");
+  const { mode, setMode } = useColorScheme();
   const [language, setLanguage] = useState("EN");
 
   const navigate = useNavigate();
@@ -40,7 +41,7 @@ const NavbarSetting = () => {
         aria-describedby={id}
         variant="outlined"
         onClick={handleClick}
-        sx={{
+        sx={(theme) => ({
           width: "40px",
           height: "40px",
           minWidth: 0,
@@ -49,12 +50,25 @@ const NavbarSetting = () => {
           borderColor: open ? "#009CD8" : "#BBC1C4",
           padding: 0,
           borderRadius: "8px",
+
           ":hover": {
             color: "#009CD8",
             bgcolor: "#CFEDFA",
             borderColor: "#009CD8",
           },
-        }}
+
+          ...theme.applyStyles("dark", {
+            color: open ? "#4CC9F0" : "#A0B4C2",
+            bgcolor: "transparent",
+            borderColor: open ? "#4CC9F0" : "#526B7C",
+
+            ":hover": {
+              color: "#4CC9F0",
+              bgcolor: "transparent",
+              borderColor: "#4CC9F0",
+            },
+          }),
+        })}
       >
         <SettingsIcon />
       </Button>
@@ -87,71 +101,73 @@ const NavbarSetting = () => {
           {/* Theme section */}
           <Typography sx={{ mb: "6px" }}>Mode</Typography>
 
-          <ToggleButtonGroup
-            value={mode}
-            exclusive
-            fullWidth
-            onChange={(_, value) => value && setMode(value)}
-            size="small"
-          >
-            {/* Light Mode Button */}
-            <ToggleButton
-              value="Light"
-              sx={{
-                textTransform: "none",
-                fontWeight: 400,
-                fontSize: "14px",
-                transition: "all 0.2s ease-in-out",
-
-                "&.Mui-selected": {
-                  bgcolor: "transparent",
-                  color: "#2196F3",
-                  borderColor: "#2196F3",
-                },
-
-                "&.Mui-selected:hover": {
-                  backgroundColor: "#CFEDFA",
-                },
-              }}
+          {mode && (
+            <ToggleButtonGroup
+              value={mode}
+              exclusive
+              fullWidth
+              onChange={(_, value) => value && setMode(value)}
+              size="small"
             >
-              <LightModeOutlinedIcon
+              {/* Light Mode Button */}
+              <ToggleButton
+                value="light"
                 sx={{
-                  fontSize: "16px",
-                  mr: 1,
+                  textTransform: "none",
+                  fontWeight: 400,
+                  fontSize: "14px",
+                  transition: "all 0.2s ease-in-out",
+
+                  "&.Mui-selected": {
+                    bgcolor: "transparent",
+                    color: "text.secondary",
+                    borderColor: "customBorder.primary",
+                  },
+
+                  "&.Mui-selected:hover": {
+                    bgcolor: "customBackground.navbar",
+                  },
                 }}
-              />{" "}
-              Light
-            </ToggleButton>
+              >
+                <LightModeOutlinedIcon
+                  sx={{
+                    fontSize: "16px",
+                    mr: 1,
+                  }}
+                />{" "}
+                Light
+              </ToggleButton>
 
-            {/* Dark Mode Button */}
-            <ToggleButton
-              value="Dark"
-              sx={{
-                textTransform: "none",
-                fontWeight: 400,
-                fontSize: "14px",
-                transition: "all 0.2s ease-in-out",
-
-                "&.Mui-selected": {
-                  bgcolor: "transparent",
-                  color: "#2196F3",
-                  borderColor: "#2196F3",
-                },
-
-                "&.Mui-selected:hover": {
-                  backgroundColor: "#CFEDFA",
-                },
-              }}
-            >
-              <DarkModeOutlinedIcon
+              {/* Dark Mode Button */}
+              <ToggleButton
+                value="dark"
                 sx={{
-                  fontSize: "16px",
-                  mr: 1,
+                  textTransform: "none",
+                  fontWeight: 400,
+                  fontSize: "14px",
+                  transition: "all 0.2s ease-in-out",
+
+                  "&.Mui-selected": {
+                    bgcolor: "transparent",
+                    color: "text.secondary",
+                    borderColor: "customBorder.primary",
+                  },
+
+                  "&.Mui-selected:hover": {
+                    bgcolor: "customBackground.navbar",
+                  },
                 }}
-              />
-              Dark
-            </ToggleButton>
-          </ToggleButtonGroup>
+              >
+                <DarkModeOutlinedIcon
+                  sx={{
+                    fontSize: "16px",
+                    mr: 1,
+                  }}
+                />
+                Dark
+              </ToggleButton>
+            </ToggleButtonGroup>
+          )}
 
           <Divider sx={{ my: 1.5 }} />
 
@@ -176,12 +192,12 @@ const NavbarSetting = () => {
 
                 "&.Mui-selected": {
                   bgcolor: "transparent",
-                  color: "#2196F3",
-                  borderColor: "#2196F3",
+                  color: "text.secondary",
+                  borderColor: "customBorder.primary",
                 },
 
                 "&.Mui-selected:hover": {
-                  backgroundColor: "#CFEDFA",
+                  bgcolor: "customBackground.navbar",
                 },
               }}
             >
@@ -199,12 +215,12 @@ const NavbarSetting = () => {
 
                 "&.Mui-selected": {
                   bgcolor: "transparent",
-                  color: "#2196F3",
-                  borderColor: "#2196F3",
+                  color: "text.secondary",
+                  borderColor: "customBorder.primary",
                 },
 
                 "&.Mui-selected:hover": {
-                  backgroundColor: "#CFEDFA",
+                  bgcolor: "customBackground.navbar",
                 },
               }}
             >
@@ -224,7 +240,7 @@ const NavbarSetting = () => {
             sx={{
               px: 0,
               py: 0,
-              pt: "6px",
+              nt: "6px",
               pl: "3px",
               minHeight: 0,
               transition: "color 0.2s ease",

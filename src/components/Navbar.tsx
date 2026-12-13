@@ -17,16 +17,20 @@ const Navbar = ({
   onLocationChange,
 }: NavbarPropsType) => {
   return (
-    <nav className="flex justify-between items-center px-6 py-3 bg-[#F3FAFE] shadow-[0px_4px_10px_0px_rgba(0,0,0,0.15)]">
-      <div className="flex items-center gap-2">
+    <nav className="flex flex-wrap justify-between items-center gap-y-3 px-6 py-3 bg-primary-bg-light dark:bg-primary-bg-dark shadow-[0px_4px_10px_0px_rgba(0,0,0,0.15)] dark:shadow-[0px_4px_10px_0px_rgba(166,165,165,0.15)]">
+      {/* Logo */}
+      <div className="flex items-center justify-center gap-2 shrink-0 w-full sm:w-auto mb-3 sm:mb-0">
         <div className="rounded-full w-14 h-14">
           <img src={logo} alt="Logo" className="w-full" />
         </div>
-        <h5 className="font-normal text-[12px] text-[#003464]">
+
+        <h5 className="font-normal text-xs text-primary-text-light dark:text-primary-text-dark">
           Weather Dashboard
         </h5>
       </div>
-      <div className="flex items-center gap-5">
+
+      {/* Navbar Controls */}
+      <div className="flex items-center justify-center gap-5 max-w-full mx-auto sm:ml-auto sm:mr-0">
         <NavbarSelectBox
           location={location}
           locations={locations}

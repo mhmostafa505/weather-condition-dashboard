@@ -3,16 +3,23 @@ import toast from "react-hot-toast";
 import Navbar from "./Navbar";
 import CurrentWeatherBox from "./CurrentWeatherBox";
 import AvgMonthlyTempBox from "./AvgMonthlyTempBox";
+import TwoWeeksForecastBox from "./TwoWeeksForecastBox";
 import Footer from "./Footer";
 import { useReverseGeocoding } from "../hooks/useReverseGeocoding";
 import { getUserLocation } from "../utils/getUserLocation";
 import { locations } from "../contents/location";
 
 const HomePage = () => {
-  const [lat, setLat] = useState<number | null>(null);
-  const [lon, setLon] = useState<number | null>(null);
-  const [isGettingCoordinates, setIsGettingCoordinates] = useState(true);
-  const [manualLocation, setManualLocation] = useState<string | null>(null);
+  const savedCity = locations.find(
+    (city) => city.name === localStorage.getItem("selectedLocation"),
+  );
+
+  const [lat, setLat] = useState<number | null>(savedCity?.lat ?? null);
+  const [lon, setLon] = useState<number | null>(savedCity?.lon ?? null);
+  const [isGettingCoordinates, setIsGettingCoordinates] = useState(!savedCity);
+  const [manualLocation, setManualLocation] = useState<string | null>(() =>
+    localStorage.getItem("selectedLocation"),
+  );
   const [userCoordinates, setUserCoordinates] = useState<{
     latitude: number;
     longitude: number;
@@ -24,9 +31,11 @@ const HomePage = () => {
     isError: isGeocodingError,
   } = useReverseGeocoding(lat, lon);
 
+  // Choose Location
   const handleLocationChange = (value: string) => {
     // Return to user's location
     if (!value) {
+      localStorage.removeItem("selectedLocation");
       setManualLocation(null);
 
       if (userCoordinates) {
@@ -45,6 +54,8 @@ const HomePage = () => {
 
     if (!selectedCity) return;
 
+    localStorage.setItem("selectedLocation", selectedCity.name);
+
     setManualLocation(selectedCity.name);
     setLat(selectedCity.lat);
     setLon(selectedCity.lon);
@@ -55,6 +66,8 @@ const HomePage = () => {
   const selectedLocation = manualLocation ?? userCity ?? "";
 
   useEffect(() => {
+    if (savedCity) return;
+
     const fetchLocation = async () => {
       try {
         const coordinates = await getUserLocation();
@@ -71,7 +84,7 @@ const HomePage = () => {
     };
 
     fetchLocation();
-  }, []);
+  }, [savedCity]);
 
   // Error Handling
   useEffect(() => {
@@ -85,15 +98,16 @@ const HomePage = () => {
     (lat !== null && lon !== null && isGeocodingLoading);
 
   return (
-    <div>
+    <div className="w-full min-h-screen bg-primary-bg-light dark:bg-primary-bg-dark">
       <Navbar
         location={selectedLocation}
         locations={locations}
         loading={isLoading}
         onLocationChange={handleLocationChange}
       />
-      <main className="min-h-160.75 py-6 px-6">
-        <div className="flex justify-center items-start gap-10.25 w-full">
+      <main className="w-full min-h-160.75 pt-6 pb-24 px-6">
+        {/* Main Weather Dashboard */}
+        <div className="flex flex-wrap justify-center items-start gap-8 min-[1288]:gap-10.25 w-full mb-6">
           <CurrentWeatherBox
             location={selectedLocation}
             loading={isLoading}
@@ -101,6 +115,16 @@ const HomePage = () => {
             lon={lon}
           />
           <AvgMonthlyTempBox
+            location={selectedLocation}
+            loading={isLoading}
+            lat={lat}
+            lon={lon}
+          />
+        </div>
+
+        {/* Two Weeks Forecast */}
+        <div className="w-full px-10 max-[1440px]:px-0">
+          <TwoWeeksForecastBox
             location={selectedLocation}
             loading={isLoading}
             lat={lat}

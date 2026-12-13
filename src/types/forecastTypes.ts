@@ -29,3 +29,16 @@ export interface ThreeHourlyForecastResponseType {
   };
   cnt: number;
 }
+
+export interface TwoWeekForecastResponseType {
+  daily: {
+    time: string[];
+    weather_code: number[];
+    temperature_2m_max: number[];
+    temperature_2m_min: number[];
+    temperature_2m_mean: number[];
+    precipitation_probability_max: number[];
+    sunrise: string[];
+    sunset: string[];
+  };
+}

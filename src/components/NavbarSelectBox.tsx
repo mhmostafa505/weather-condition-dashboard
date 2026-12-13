@@ -17,7 +17,7 @@ const NavbarSelectBox = ({
   return (
     <FormControl
       sx={{
-        width: "295px",
+        width: "min(295px, calc(100vw - 120px))",
         "& .MuiInputLabel-root": {
           top: "-7px",
         },
