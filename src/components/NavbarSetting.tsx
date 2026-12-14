@@ -15,6 +15,8 @@ import {
 } from "@mui/material";
 import { useAuth } from "../context/useAuth";
 import { updateUserPreferences } from "../utils/userPreferences";
+import { STORAGE_KEYS } from "../utils/storageKeys";
+import { safeRemoveItem } from "../utils/storage";
 import { useColorScheme } from "@mui/material/styles";
 import SettingsIcon from "@mui/icons-material/Settings";
 import LightModeOutlinedIcon from "@mui/icons-material/LightModeOutlined";
@@ -44,6 +46,7 @@ const NavbarSetting = () => {
     <>
       <Button
         aria-describedby={id}
+        aria-label={t("navbar.settings")}
         variant="outlined"
         onClick={handleClick}
         sx={(theme) => ({
@@ -265,8 +268,7 @@ const NavbarSetting = () => {
               handleClose();
 
               logout();
-              setMode("light");
-              localStorage.removeItem("selectedLocation");
+              safeRemoveItem(STORAGE_KEYS.selectedLocation);
 
               toast.success(t("login.success.logout"));
 

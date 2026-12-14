@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { useTranslation } from "react-i18next";
 import Navbar from "./Navbar";
 import CurrentWeatherBox from "./CurrentWeatherBox";
 import AvgMonthlyTempBox from "./AvgMonthlyTempBox";
@@ -10,36 +11,44 @@ import { useReverseGeocoding } from "../hooks/useReverseGeocoding";
 import { updateUserPreferences } from "../utils/userPreferences";
 import { getUserLocation } from "../utils/getUserLocation";
 import { locations } from "../contents/location";
+import { STORAGE_KEYS } from "../utils/storageKeys";
+import { safeGetItem, safeRemoveItem, safeSetItem } from "../utils/storage";
 
 const HomePage = () => {
   const { userName } = useAuth();
+  const { t } = useTranslation();
 
   const savedCity = locations.find(
-    (city) => city.name === localStorage.getItem("selectedLocation"),
+    (city) => city.name === safeGetItem(STORAGE_KEYS.selectedLocation),
   );
 
   const [lat, setLat] = useState<number | null>(savedCity?.lat ?? null);
   const [lon, setLon] = useState<number | null>(savedCity?.lon ?? null);
   const [isGettingCoordinates, setIsGettingCoordinates] = useState(!savedCity);
   const [manualLocation, setManualLocation] = useState<string | null>(() =>
-    localStorage.getItem("selectedLocation"),
+    safeGetItem(STORAGE_KEYS.selectedLocation),
   );
   const [userCoordinates, setUserCoordinates] = useState<{
     latitude: number;
     longitude: number;
   } | null>(null);
 
+  // A manually selected city already knows its name, so reverse geocoding is
+  // only needed for coordinates coming from the browser.
   const {
     data: location,
     isLoading: isGeocodingLoading,
     isError: isGeocodingError,
-  } = useReverseGeocoding(lat, lon);
+  } = useReverseGeocoding(
+    manualLocation ? null : lat,
+    manualLocation ? null : lon,
+  );
 
   // Choose Location
   const handleLocationChange = (value: string) => {
     // Return to user's location
     if (!value) {
-      localStorage.removeItem("selectedLocation");
+      safeRemoveItem(STORAGE_KEYS.selectedLocation);
 
       if (userName) {
         updateUserPreferences(userName, { location: "" });
@@ -63,7 +72,7 @@ const HomePage = () => {
 
     if (!selectedCity) return;
 
-    localStorage.setItem("selectedLocation", selectedCity.name);
+    safeSetItem(STORAGE_KEYS.selectedLocation, selectedCity.name);
 
     if (userName) {
       updateUserPreferences(userName, { location: selectedCity.name });
@@ -76,6 +85,7 @@ const HomePage = () => {
 
   const userCity = location?.[0]?.name;
 
+  // Precedence: explicit user choice, then the reverse-geocoded city name.
   const selectedLocation = manualLocation ?? userCity ?? "";
 
   useEffect(() => {
@@ -102,9 +112,9 @@ const HomePage = () => {
   // Error Handling
   useEffect(() => {
     if (isGeocodingError) {
-      toast.error("Something went wrong while getting your location!");
+      toast.error(t("errors.location"));
     }
-  }, [isGeocodingError]);
+  }, [isGeocodingError, t]);
 
   const isLoading =
     isGettingCoordinates ||

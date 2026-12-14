@@ -1,3 +1,6 @@
+import { STORAGE_KEYS } from "./storageKeys";
+import { safeGetItem, safeRemoveItem, safeSetItem } from "./storage";
+
 export type ThemePreference = "light" | "dark";
 export type LanguagePreference = "en" | "fa";
 
@@ -8,16 +11,17 @@ export interface UserPreferences {
   location: string;
 }
 
-const STORAGE_PREFIX = "userPreferences:";
-const LEGACY_STORAGE_KEY = "userPreferences";
-
 const normalizeName = (name: string) => name.trim().toLowerCase();
 
+// Preferences are stored per user under
+// `userPreferences:<lowercased, trimmed, URI-encoded name>`.
 const getStorageKey = (name: string) =>
-  `${STORAGE_PREFIX}${encodeURIComponent(normalizeName(name))}`;
+  `${STORAGE_KEYS.currentUserPreferencesPrefix}${encodeURIComponent(
+    normalizeName(name),
+  )}`;
 
 export const saveUserPreferences = (preferences: UserPreferences) => {
-  localStorage.setItem(
+  safeSetItem(
     getStorageKey(preferences.name),
     JSON.stringify({ ...preferences, name: preferences.name.trim() }),
   );
@@ -26,7 +30,7 @@ export const saveUserPreferences = (preferences: UserPreferences) => {
 export const getUserPreferences = (name: string): UserPreferences | null => {
   if (!name.trim()) return null;
 
-  const savedPreferences = localStorage.getItem(getStorageKey(name));
+  const savedPreferences = safeGetItem(getStorageKey(name));
 
   if (savedPreferences) {
     try {
@@ -37,7 +41,7 @@ export const getUserPreferences = (name: string): UserPreferences | null => {
   }
 
   // One-time migration of the old single-user record.
-  const legacyPreferences = localStorage.getItem(LEGACY_STORAGE_KEY);
+  const legacyPreferences = safeGetItem(STORAGE_KEYS.legacyPreferences);
 
   if (!legacyPreferences) return null;
 
@@ -47,7 +51,7 @@ export const getUserPreferences = (name: string): UserPreferences | null => {
     if (normalizeName(parsed.name) !== normalizeName(name)) return null;
 
     saveUserPreferences(parsed);
-    localStorage.removeItem(LEGACY_STORAGE_KEY);
+    safeRemoveItem(STORAGE_KEYS.legacyPreferences);
 
     return parsed;
   } catch {

@@ -6,6 +6,8 @@ import drizzle from "../assets/img/drizzle.webp";
 import snow from "../assets/img/snow.webp";
 import atmosphere from "../assets/img/atmosphere.webp";
 
+// OpenWeatherMap returns condition names ("Clear", "Rain", ...) while
+// Open-Meteo returns WMO numeric codes, so both are handled below.
 export const imageUrl = (weatherCondition: string | number) => {
   switch (weatherCondition) {
     // Clear sky

@@ -7,7 +7,9 @@ export const getLocationDate = ({
   timezoneOffset,
   language,
 }: GetLocationDatePropsType) => {
-  // Convert UTC time to the location's local time
+  // Convert UTC time to the location's local time. Adding the offset and then
+  // formatting with `timeZone: "UTC"` keeps the shift independent of the
+  // browser's own timezone.
   const localDate = new Date(Date.now() + timezoneOffset * 1000);
 
   const locale = language === "fa" ? "fa-IR-u-ca-persian-nu-latn" : "en-US";

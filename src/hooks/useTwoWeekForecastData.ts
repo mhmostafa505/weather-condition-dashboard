@@ -1,10 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
+import { OPEN_METEO_BASE_URL } from "../config/api";
 import type { TwoWeekForecastResponseType } from "../types/forecastTypes";
 
 const getTwoWeekForecastData = async (lat: number, lon: number) => {
   const response = await axios.get<TwoWeekForecastResponseType>(
-    "https://api.open-meteo.com/v1/forecast",
+    `${OPEN_METEO_BASE_URL}/v1/forecast`,
     {
       params: {
         latitude: lat,

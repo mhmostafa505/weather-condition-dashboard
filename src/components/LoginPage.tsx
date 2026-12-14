@@ -20,6 +20,8 @@ import {
 } from "../utils/userPreferences";
 import type { UserPreferences } from "../utils/userPreferences";
 import { validateName } from "../utils/validateName";
+import { STORAGE_KEYS } from "../utils/storageKeys";
+import { safeRemoveItem } from "../utils/storage";
 import loginImg from "../assets/img/login-img.svg";
 import loginImgDark from "../assets/img/login-img-dark.svg";
 
@@ -27,7 +29,7 @@ const LoginPage = () => {
   const navigate = useNavigate();
   const { login } = useAuth();
   const { t, i18n } = useTranslation();
-  const { setMode } = useColorScheme();
+  const { mode, setMode } = useColorScheme();
 
   const [name, setName] = useState("");
   const [nameError, setNameError] = useState("");
@@ -36,12 +38,12 @@ const LoginPage = () => {
     setName(value);
 
     if (nameError) {
-      setNameError(validateName(value, t));
+      setNameError(validateName(value));
     }
   };
 
   const handleLogin = () => {
-    const error = validateName(name, t);
+    const error = validateName(name);
 
     if (error) {
       setNameError(error);
@@ -68,12 +70,15 @@ const LoginPage = () => {
       i18n.changeLanguage(preferences.language);
     }
 
-    localStorage.removeItem("selectedLocation");
+    // Always start from the browser's current location on login.
+    safeRemoveItem(STORAGE_KEYS.selectedLocation);
 
     login(trimmedName);
     toast.success(t("login.success.welcome", { name: trimmedName }));
-    navigate("/home");
+    navigate("/", { replace: true });
   };
+
+  const loginIllustration = mode === "dark" ? loginImgDark : loginImg;
 
   return (
     <div className="flex min-h-dvh w-full flex-col items-center justify-center bg-primary-bg-light px-4 py-6 dark:bg-primary-bg-dark sm:px-6 sm:py-10">
@@ -105,7 +110,7 @@ const LoginPage = () => {
             onChange={(e) => handleNameChange(e.target.value)}
             onBlur={() => {
               if (name.trim()) {
-                setNameError(validateName(name, t));
+                setNameError(validateName(name));
               }
             }}
             inputProps={{ maxLength: 20 }}
@@ -171,11 +176,17 @@ const LoginPage = () => {
         </form>
 
         {/* Light & Dark Mode Image */}
-        <div className="hidden w-full shrink-0 overflow-hidden lg:block lg:w-[48%] lg:min-h-125">
+        <div className="hidden w-full shrink-0 overflow-hidden lg:block lg:w-[48%] lg:min-h-125 aspect-496/560">
           <img
-            src={loginImg}
-            alt="Login-Image"
+            src={loginIllustration}
+            alt={
+              loginIllustration === loginImgDark
+                ? "Login-Image_Dark"
+                : "Login-Image"
+            }
             className="h-full w-full scale-110 object-cover object-center dark:hidden rtl:scale-121"
+            fetchPriority="high"
+            decoding="async"
           />
           <img
             src={loginImgDark}

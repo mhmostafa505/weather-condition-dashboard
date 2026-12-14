@@ -38,7 +38,9 @@ const AvgMonthlyTempBox = ({
   // Error Handling
   useEffect(() => {
     if (isAvgDailyTempError) {
-      toast.error(t("errors.monthlyTemperature"));
+      toast.error(t("errors.monthlyTemperature"), {
+        id: "monthly-temperature-error",
+      });
     }
   }, [isAvgDailyTempError, t]);
 

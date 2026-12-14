@@ -43,7 +43,7 @@ const CurrentWeatherBox = ({
 
   // Weather Condition Image
   const { name: imageAlt, url } = imageUrl(
-    currentWeatherData?.weather?.[0]?.main,
+    currentWeatherData?.weather?.[0]?.main ?? "Clouds",
   );
 
   // Timezone
@@ -73,7 +73,7 @@ const CurrentWeatherBox = ({
   // Error Handling
   useEffect(() => {
     if (isCurrentWeatherError || isThreeHourlyForecastError) {
-      toast.error(t("errors.currentWeather"));
+      toast.error(t("errors.currentWeather"), { id: "current-weather-error" });
     }
   }, [isCurrentWeatherError, isThreeHourlyForecastError, t]);
 

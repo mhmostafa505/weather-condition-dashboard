@@ -4,25 +4,20 @@ import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined
 import { getTodayDate } from "../utils/date";
 import footerLogo from "../assets/img/footer-logo.svg";
 
+const CONTACT_EMAIL = "info@nadin.ir";
+
 const Footer = () => {
   const { t, i18n } = useTranslation();
 
   const isRTL = i18n.resolvedLanguage === "fa";
   const todayDate = getTodayDate(i18n.resolvedLanguage ?? "en");
 
-  const dateParts = isRTL
-    ? [
-        todayDate.day,
-        todayDate.dateDay,
-        todayDate.dateMonth,
-        todayDate.dateYear,
-      ]
-    : [
-        todayDate.day,
-        todayDate.dateDay,
-        todayDate.dateMonth,
-        todayDate.dateYear,
-      ];
+  const dateParts = [
+    todayDate.day,
+    todayDate.dateDay,
+    todayDate.dateMonth,
+    todayDate.dateYear,
+  ];
 
   return (
     <footer className="flex flex-col md:flex-row justify-between items-center gap-5 md:gap-4 px-4 sm:px-6 py-4 md:py-7 bg-[linear-gradient(to_right,#F3FAFE,#CCDDDD9E,#F3FAFE)] dark:bg-[linear-gradient(to_right,#292F45,#3F4861,#151D32)] shadow-[0px_4px_10px_0px_rgba(0,0,0,0.15)] dark:shadow-none">
@@ -40,7 +35,7 @@ const Footer = () => {
       {/* Contact and Date */}
       <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-6 lg:gap-10">
         <a
-          href="/"
+          href={`mailto:${CONTACT_EMAIL}`}
           className="font-normal text-sm text-primary-text-light dark:text-primary-text-dark cursor-pointer hover:underline text-center"
         >
           <MailOutlinedIcon /> {t("footer.contact")}

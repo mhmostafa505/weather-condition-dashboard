@@ -29,7 +29,8 @@
     "light": "Light",
     "dark": "Dark",
     "persian": "Fa",
-    "exit": "Exit"
+    "exit": "Exit",
+    "settings": "Settings"
   },
   "weather": {
     "currentWeather": {
@@ -63,6 +64,7 @@
     "currentWeather": "Something went wrong while fetching current weather data!",
     "monthlyTemperature": "Something went wrong while fetching monthly temperatures!",
     "twoWeeksForecast": "Something went wrong while fetching last 2 weeks weather data!",
-    "generic": "Couldn't load weather data. Please try again."
+    "generic": "Couldn't load weather data. Please try again.",
+    "location": "Could not access your location. Please choose a city manually."
   }
 }

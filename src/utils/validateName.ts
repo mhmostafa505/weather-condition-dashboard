@@ -1,20 +1,27 @@
-import type { TFunction } from "i18next";
+// Validation returns translation keys (not translated sentences) so the UI can
+// re-render the message correctly when the language changes.
+export type NameValidationError =
+  | "login.errors.nameMinLength"
+  | "login.errors.nameMaxLength"
+  | "login.errors.invalidName"
+  | "";
 
-export const validateName = (name: string, t: TFunction) => {
+// Letters, combining marks and the Persian zero-width non-joiner (U+200C).
+const nameRegex = /^[\p{L}\p{M}\u200c]+(?:[ '\u2019-][\p{L}\p{M}\u200c]+)*$/u;
+
+export const validateName = (name: string): NameValidationError => {
   const trimmedName = name.trim();
 
   if (trimmedName.length < 3) {
-    return t("login.errors.nameMinLength");
+    return "login.errors.nameMinLength";
   }
 
   if (trimmedName.length > 20) {
-    return t("login.errors.nameMaxLength");
+    return "login.errors.nameMaxLength";
   }
 
-  const nameRegex = /^[\p{L}\p{M}]+(?:[ '\u2019-][\p{L}\p{M}]+)*$/u;
-
   if (!nameRegex.test(trimmedName)) {
-    return t("login.errors.invalidName");
+    return "login.errors.invalidName";
   }
 
   return "";

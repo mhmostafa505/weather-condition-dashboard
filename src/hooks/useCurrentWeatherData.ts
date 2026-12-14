@@ -1,15 +1,17 @@
 import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
+import { OPEN_WEATHER_API_KEY, OPEN_WEATHER_BASE_URL } from "../config/api";
+import type { CurrentWeatherResponseType } from "../types/apiTypes";
 
 const getCurrentWeatherData = async (lat: number, lon: number) => {
-  const response = await axios.get(
-    "https://api.openweathermap.org/data/2.5/weather",
+  const response = await axios.get<CurrentWeatherResponseType>(
+    `${OPEN_WEATHER_BASE_URL}/data/2.5/weather`,
     {
       params: {
         lat,
         lon,
         units: "metric",
-        appid: import.meta.env.VITE_OPEN_WEATHER_MAP_API_KEY,
+        appid: OPEN_WEATHER_API_KEY,
       },
     },
   );

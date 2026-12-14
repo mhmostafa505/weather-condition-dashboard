@@ -29,7 +29,9 @@ const TwoWeeksForecastBox = ({
   // Error Handling
   useEffect(() => {
     if (isTwoWeekForecastError) {
-      toast.error(t("errors.twoWeeksForecast"));
+      toast.error(t("errors.twoWeeksForecast"), {
+        id: "two-weeks-forecast-error",
+      });
     }
   }, [isTwoWeekForecastError, t]);
 

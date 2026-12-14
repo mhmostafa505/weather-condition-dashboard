@@ -1,19 +1,20 @@
 import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
+import { OPEN_WEATHER_API_KEY, OPEN_WEATHER_BASE_URL } from "../config/api";
 import type { ThreeHourlyForecastResponseType } from "../types/forecastTypes";
 
 const getThreeHourlyForecastData = async (
   lat: number,
   lon: number,
 ): Promise<ThreeHourlyForecastResponseType> => {
-  const response = await axios.get(
-    "https://api.openweathermap.org/data/2.5/forecast",
+  const response = await axios.get<ThreeHourlyForecastResponseType>(
+    `${OPEN_WEATHER_BASE_URL}/data/2.5/forecast`,
     {
       params: {
         lat,
         lon,
         units: "metric",
-        appid: import.meta.env.VITE_OPEN_WEATHER_MAP_API_KEY,
+        appid: OPEN_WEATHER_API_KEY,
       },
     },
   );

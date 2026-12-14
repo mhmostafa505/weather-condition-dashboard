@@ -14,7 +14,8 @@ export const getDailyTemperatures = ({
   forecastList,
   timezoneOffset,
 }: GetDailyTemperaturesPropsType): DailyTemperaturesType => {
-  // Get the current date in the selected city's timezone
+  // The offset is applied before building the YYYY-MM-DD key so an entry near
+  // midnight belongs to the city's local day, not to UTC.
   const today = new Date(Date.now() + timezoneOffset * 1000)
     .toISOString()
     .split("T")[0];
