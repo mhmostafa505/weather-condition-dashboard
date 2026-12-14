@@ -1,0 +1,68 @@
+{
+  "login": {
+    "title": "Login",
+    "placeholder": "Enter Your Name",
+    "button_text": "LOGIN",
+    "language": "Language",
+    "errors": {
+      "invalidName": "Please enter a valid name.",
+      "nameMinLength": "Name must contain at least 3 characters.",
+      "nameMaxLength": "Name cannot exceed 20 characters.",
+      "generic": "Something went wrong. Please try again."
+    },
+    "success": {
+      "welcome": "Welcome, {{name}}!",
+      "saved": "Your preferences have been saved.",
+      "logout": "You Logged Out Successfully."
+    }
+  },
+  "navbar": {
+    "title": "Weather Dashboard",
+    "searchLocation": "Search Your Location",
+    "loading": "Loading...",
+    "none": "None",
+    "San Francisco": "San Francisco",
+    "Tehran": "Tehran",
+    "Berlin": "Berlin",
+    "mode": "Mode",
+    "language": "Language",
+    "light": "Light",
+    "dark": "Dark",
+    "persian": "Fa",
+    "exit": "Exit"
+  },
+  "weather": {
+    "currentWeather": {
+      "San Francisco": "San Francisco",
+      "Tehran": "Tehran",
+      "Berlin": "Berlin",
+      "high": "High",
+      "low": "Low",
+      "feels_like": "Feels Like"
+    },
+    "conditions": {
+      "Clear": "Clear",
+      "Clouds": "Clouds",
+      "Rain": "Rain",
+      "Drizzle": "Drizzle",
+      "Thunderstorm": "Thunderstorm",
+      "Snow": "Snow",
+      "Atmosphere": "Atmosphere"
+    },
+    "averageMonthlyTemperature": "Average Monthly Temperature",
+    "twoWeeksForecast": "2 weeks Forecast",
+    "today": "Today",
+    "noLocation": "You Haven't Selected Your Location!",
+    "noData": "No Data Available"
+  },
+  "footer": {
+    "main_text": "All rights of this site are reserved for Nadin Sadr Aria Engineering Company.",
+    "contact": "contact us : info@nadin.ir"
+  },
+  "errors": {
+    "currentWeather": "Something went wrong while fetching current weather data!",
+    "monthlyTemperature": "Something went wrong while fetching monthly temperatures!",
+    "twoWeeksForecast": "Something went wrong while fetching last 2 weeks weather data!",
+    "generic": "Couldn't load weather data. Please try again."
+  }
+}

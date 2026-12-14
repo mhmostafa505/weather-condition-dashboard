@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import toast from "react-hot-toast";
+import { useTranslation } from "react-i18next";
 import { Box, Skeleton } from "@mui/material";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation } from "swiper/modules";
@@ -7,34 +8,30 @@ import "swiper/css";
 import "swiper/css/navigation";
 import TwoWeeksForecastCard from "./TwoWeeksForecastCard";
 import { useTwoWeekForecastData } from "../hooks/useTwoWeekForecastData";
-
-interface TwoWeeksForecastBoxPropsType {
-  location: string;
-  loading: boolean;
-  lat: number | null;
-  lon: number | null;
-}
+import type { HomeBoxesPropsType } from "../types/homeBoxesPropsType";
 
 const TwoWeeksForecastBox = ({
   location,
   loading,
   lat,
   lon,
-}: TwoWeeksForecastBoxPropsType) => {
+}: HomeBoxesPropsType) => {
   const {
     data: twoWeekForecastData,
     isLoading: twoWeekForecastLoading,
     isError: isTwoWeekForecastError,
   } = useTwoWeekForecastData(lat, lon);
 
+  const { t, i18n } = useTranslation();
+
+  const isRTL = i18n.resolvedLanguage === "fa";
+
   // Error Handling
   useEffect(() => {
     if (isTwoWeekForecastError) {
-      toast.error(
-        "Something went wrong while fetching last 2 weeks weather data!",
-      );
+      toast.error(t("errors.twoWeeksForecast"));
     }
-  }, [isTwoWeekForecastError]);
+  }, [isTwoWeekForecastError, t]);
 
   return loading || twoWeekForecastLoading ? (
     // Skeleton Loading
@@ -109,7 +106,7 @@ const TwoWeeksForecastBox = ({
         boxShadow: "0px 4px 10px 0px rgba(0,0,0,0.15)",
       }}
     >
-      You Haven't Selected Your Location!
+      {t("weather.noLocation")}
     </Box>
   ) : !twoWeekForecastData ? (
     <Box
@@ -125,7 +122,7 @@ const TwoWeeksForecastBox = ({
         boxShadow: "0px 4px 10px 0px rgba(0,0,0,0.15)",
       }}
     >
-      Couldn't load weather data. Please try again.
+      {t("errors.generic")}
     </Box>
   ) : (
     <Box
@@ -141,11 +138,13 @@ const TwoWeeksForecastBox = ({
       }}
     >
       <h3 className="font-bold text-xl sm:text-[24px] text-primary-text-light dark:text-primary-text-dark mb-5 sm:mb-8">
-        2 weeks Forecast
+        {t("weather.twoWeeksForecast")}
       </h3>
 
       {/* Cards List */}
       <Swiper
+        key={isRTL ? "rtl" : "ltr"}
+        dir={isRTL ? "rtl" : "ltr"}
         modules={[Navigation]}
         slidesPerView="auto"
         spaceBetween={12}

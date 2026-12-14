@@ -1,10 +1,28 @@
-import { todayDate } from "../contents/date";
-import footerLogo from "../assets/img/footer-logo.svg";
+import { useTranslation } from "react-i18next";
 import MailOutlinedIcon from "@mui/icons-material/MailOutlined";
 import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
+import { getTodayDate } from "../utils/date";
+import footerLogo from "../assets/img/footer-logo.svg";
 
 const Footer = () => {
-  const fullDate = `${todayDate.hours}:${todayDate.minutes} . ${todayDate.day} ${todayDate.dateDay} ${todayDate.dateMonth} ${todayDate.dateYear}`;
+  const { t, i18n } = useTranslation();
+
+  const isRTL = i18n.resolvedLanguage === "fa";
+  const todayDate = getTodayDate(i18n.resolvedLanguage ?? "en");
+
+  const dateParts = isRTL
+    ? [
+        todayDate.day,
+        todayDate.dateDay,
+        todayDate.dateMonth,
+        todayDate.dateYear,
+      ]
+    : [
+        todayDate.day,
+        todayDate.dateDay,
+        todayDate.dateMonth,
+        todayDate.dateYear,
+      ];
 
   return (
     <footer className="flex flex-col md:flex-row justify-between items-center gap-5 md:gap-4 px-4 sm:px-6 py-4 md:py-7 bg-[linear-gradient(to_right,#F3FAFE,#CCDDDD9E,#F3FAFE)] dark:bg-[linear-gradient(to_right,#292F45,#3F4861,#151D32)] shadow-[0px_4px_10px_0px_rgba(0,0,0,0.15)] dark:shadow-none">
@@ -15,8 +33,7 @@ const Footer = () => {
         </div>
 
         <h5 className="font-normal text-sm text-primary-text-light dark:text-primary-text-dark">
-          All rights of this site are reserved for Nadin Sadr Aria Engineering
-          Company.
+          {t("footer.main_text")}
         </h5>
       </div>
 
@@ -26,10 +43,21 @@ const Footer = () => {
           href="/"
           className="font-normal text-sm text-primary-text-light dark:text-primary-text-dark cursor-pointer hover:underline text-center"
         >
-          <MailOutlinedIcon /> contact us : info@nadin.ir
+          <MailOutlinedIcon /> {t("footer.contact")}
         </a>
-        <h5 className="font-normal text-sm text-primary-text-light dark:text-primary-text-dark text-center">
-          <CalendarMonthOutlinedIcon /> {fullDate}
+
+        <h5
+          dir="ltr"
+          className={`flex items-center gap-1 font-normal text-sm text-primary-text-light dark:text-primary-text-dark text-center ${
+            isRTL ? "flex-row-reverse" : "flex-row"
+          }`}
+        >
+          <CalendarMonthOutlinedIcon />{" "}
+          <span dir="ltr">
+            {todayDate.hours}:{todayDate.minutes}
+          </span>
+          <span>.</span>
+          <span dir={isRTL ? "rtl" : "ltr"}>{dateParts.join(" ")}</span>
         </h5>
       </div>
     </footer>

@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
+import { useTranslation } from "react-i18next";
+import toast from "react-hot-toast";
 import {
   Box,
   Button,
@@ -11,6 +13,8 @@ import {
   ToggleButtonGroup,
   Typography,
 } from "@mui/material";
+import { useAuth } from "../context/useAuth";
+import { updateUserPreferences } from "../utils/userPreferences";
 import { useColorScheme } from "@mui/material/styles";
 import SettingsIcon from "@mui/icons-material/Settings";
 import LightModeOutlinedIcon from "@mui/icons-material/LightModeOutlined";
@@ -20,7 +24,8 @@ import LogoutOutlinedIcon from "@mui/icons-material/LogoutOutlined";
 const NavbarSetting = () => {
   const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
   const { mode, setMode } = useColorScheme();
-  const [language, setLanguage] = useState("EN");
+  const { userName, logout } = useAuth();
+  const { t, i18n } = useTranslation();
 
   const navigate = useNavigate();
 
@@ -99,14 +104,24 @@ const NavbarSetting = () => {
       >
         <Box sx={{ px: 2, py: 1.5, borderRadius: "8px" }}>
           {/* Theme section */}
-          <Typography sx={{ mb: "6px" }}>Mode</Typography>
+          <Typography sx={{ mb: "6px" }}>{t("navbar.mode")}</Typography>
 
           {mode && (
             <ToggleButtonGroup
               value={mode}
               exclusive
               fullWidth
-              onChange={(_, value) => value && setMode(value)}
+              onChange={(_, value) => {
+                if (!value) return;
+
+                const nextTheme = value === "dark" ? "dark" : "light";
+
+                setMode(nextTheme);
+
+                if (userName) {
+                  updateUserPreferences(userName, { theme: nextTheme });
+                }
+              }}
               size="small"
             >
               {/* Light Mode Button */}
@@ -135,7 +150,7 @@ const NavbarSetting = () => {
                     mr: 1,
                   }}
                 />{" "}
-                Light
+                {t("navbar.light")}
               </ToggleButton>
 
               {/* Dark Mode Button */}
@@ -164,7 +179,7 @@ const NavbarSetting = () => {
                     mr: 1,
                   }}
                 />
-                Dark
+                {t("navbar.dark")}
               </ToggleButton>
             </ToggleButtonGroup>
           )}
@@ -172,18 +187,32 @@ const NavbarSetting = () => {
           <Divider sx={{ my: 1.5 }} />
 
           {/* Language section */}
-          <Typography sx={{ mb: "6px", mt: "14px" }}>Language</Typography>
+          <Typography sx={{ mb: "6px", mt: "14px" }}>
+            {t("navbar.language")}
+          </Typography>
 
           <ToggleButtonGroup
-            value={language}
+            value={i18n.resolvedLanguage}
             exclusive
             fullWidth
-            onChange={(_, value) => value && setLanguage(value)}
+            onChange={(_, value) => {
+              if (!value) return;
+
+              const nextLanguage = value === "fa" ? "fa" : "en";
+
+              i18n.changeLanguage(nextLanguage);
+
+              if (userName) {
+                updateUserPreferences(userName, { language: nextLanguage });
+              }
+
+              handleClose();
+            }}
             size="small"
           >
             {/* English Language Button */}
             <ToggleButton
-              value="EN"
+              value="en"
               sx={{
                 textTransform: "none",
                 fontWeight: 400,
@@ -206,7 +235,7 @@ const NavbarSetting = () => {
 
             {/* Farsi Language Button */}
             <ToggleButton
-              value="FA"
+              value="fa"
               sx={{
                 textTransform: "none",
                 fontWeight: 400,
@@ -224,7 +253,7 @@ const NavbarSetting = () => {
                 },
               }}
             >
-              Fa
+              {t("navbar.persian")}
             </ToggleButton>
           </ToggleButtonGroup>
 
@@ -234,13 +263,19 @@ const NavbarSetting = () => {
           <ListItemButton
             onClick={() => {
               handleClose();
-              // Your logout function here
-              navigate("/login");
+
+              logout();
+              setMode("light");
+              localStorage.removeItem("selectedLocation");
+
+              toast.success(t("login.success.logout"));
+
+              navigate("/login", { replace: true });
             }}
             sx={{
               px: 0,
               py: 0,
-              nt: "6px",
+              mt: "6px",
               pl: "3px",
               minHeight: 0,
               transition: "color 0.2s ease",
@@ -251,9 +286,14 @@ const NavbarSetting = () => {
               },
             }}
           >
-            <LogoutOutlinedIcon sx={{ mr: "6px", fontSize: 20 }} />
+            <LogoutOutlinedIcon
+              sx={(theme) => ({
+                mr: theme.direction === "rtl" ? "8px" : "6px",
+                fontSize: 20,
+              })}
+            />
 
-            <ListItemText primary="Exit" />
+            <ListItemText primary={t("navbar.exit")} />
           </ListItemButton>
         </Box>
       </Popover>

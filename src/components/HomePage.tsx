@@ -5,11 +5,15 @@ import CurrentWeatherBox from "./CurrentWeatherBox";
 import AvgMonthlyTempBox from "./AvgMonthlyTempBox";
 import TwoWeeksForecastBox from "./TwoWeeksForecastBox";
 import Footer from "./Footer";
+import { useAuth } from "../context/useAuth";
 import { useReverseGeocoding } from "../hooks/useReverseGeocoding";
+import { updateUserPreferences } from "../utils/userPreferences";
 import { getUserLocation } from "../utils/getUserLocation";
 import { locations } from "../contents/location";
 
 const HomePage = () => {
+  const { userName } = useAuth();
+
   const savedCity = locations.find(
     (city) => city.name === localStorage.getItem("selectedLocation"),
   );
@@ -36,6 +40,11 @@ const HomePage = () => {
     // Return to user's location
     if (!value) {
       localStorage.removeItem("selectedLocation");
+
+      if (userName) {
+        updateUserPreferences(userName, { location: "" });
+      }
+
       setManualLocation(null);
 
       if (userCoordinates) {
@@ -55,6 +64,10 @@ const HomePage = () => {
     if (!selectedCity) return;
 
     localStorage.setItem("selectedLocation", selectedCity.name);
+
+    if (userName) {
+      updateUserPreferences(userName, { location: selectedCity.name });
+    }
 
     setManualLocation(selectedCity.name);
     setLat(selectedCity.lat);

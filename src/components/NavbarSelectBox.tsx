@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { FormControl, InputLabel, MenuItem, Select } from "@mui/material";
 import type { LocationType } from "../types/locationsType";
 
@@ -14,21 +15,36 @@ const NavbarSelectBox = ({
   loading,
   onLocationChange,
 }: NavbarSelectBoxPropsType) => {
+  const { t, i18n } = useTranslation();
+
+  const getLocationLabel = (name: string) => {
+    return t(`navbar.${name}`, { defaultValue: name });
+  };
+
+  const isRTL = i18n.resolvedLanguage === "fa";
+  const label = loading ? t("navbar.loading") : t("navbar.searchLocation");
+
   return (
     <FormControl
+      variant="outlined"
       sx={{
         width: "min(295px, calc(100vw - 120px))",
+
         "& .MuiInputLabel-root": {
           top: "-7px",
+          color: "text.primary",
         },
+
         "& .MuiInputLabel-shrink": {
           top: "0px",
+          ...(isRTL && {
+            paddingInlineStart: "6px",
+            paddingInlineEnd: "6px",
+          }),
         },
       }}
     >
-      <InputLabel id="location-select-label">
-        {loading ? "Loading..." : "Search Your Location"}
-      </InputLabel>
+      <InputLabel id="location-select-label">{label}</InputLabel>
 
       <Select
         labelId="location-select-label"
@@ -36,9 +52,10 @@ const NavbarSelectBox = ({
         value={location}
         disabled={loading}
         onChange={(e) => onLocationChange(e.target.value)}
-        label={loading ? "Loading..." : "Search Your Location"}
+        label={label}
         sx={{
           height: "40px",
+
           "& .MuiSelect-select": {
             display: "flex",
             alignItems: "center",
@@ -46,17 +63,13 @@ const NavbarSelectBox = ({
           },
         }}
       >
-        <MenuItem value="">
-          <em>None</em>
-        </MenuItem>
-
         {location && !locations.some((city) => city.name === location) && (
-          <MenuItem value={location}>{location}</MenuItem>
+          <MenuItem value={location}>{getLocationLabel(location)}</MenuItem>
         )}
 
         {locations.map((city) => (
           <MenuItem key={city.name} value={city.name}>
-            {city.name}
+            {getLocationLabel(city.name)}
           </MenuItem>
         ))}
       </Select>

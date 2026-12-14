@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Box } from "@mui/material";
 import { imageUrl } from "../utils/chooseWeatherImage";
 
@@ -16,12 +17,17 @@ const TwoWeeksForecastCard = ({
 }: TwoWeeksForecastCardPropsType) => {
   const { name: imageAlt, url } = imageUrl(weatherCode);
 
+  const { t, i18n } = useTranslation();
+
+  const isRTL = i18n.resolvedLanguage === "fa";
+  const locale = isRTL ? "fa-IR-u-ca-persian-nu-latn" : "en-US";
+
   const formattedDate =
     index === 0
-      ? "Today"
-      : new Date(`${date}T00:00:00`).toLocaleDateString("en-US", {
-          weekday: "short",
-        });
+      ? t("weather.today")
+      : new Intl.DateTimeFormat(locale, {
+          weekday: isRTL ? "long" : "short",
+        }).format(new Date(`${date}T00:00:00`));
 
   return (
     <Box
@@ -50,8 +56,13 @@ const TwoWeeksForecastCard = ({
         alt={imageAlt}
         className="w-17.25 h-12.75 object-contain mx-auto mb-6 sm:mb-8"
       />
-      <h4 className="font-medium text-lg text-primary-text-light dark:text-primary-text-dark text-center">
-        {Math.round(temperature)} &deg;C
+
+      <h4
+        dir="ltr"
+        className="flex items-center justify-center gap-1 font-medium text-lg text-primary-text-light dark:text-primary-text-dark text-center"
+      >
+        <span>{Math.round(temperature)}</span>
+        <span>&deg;C</span>
       </h4>
     </Box>
   );

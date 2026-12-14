@@ -1,0 +1,68 @@
+{
+  "login": {
+    "title": "ورود",
+    "placeholder": "نام خود را وارد کنید",
+    "button_text": "ورود",
+    "language": "زبان",
+    "errors": {
+      "invalidName": "لطفاً یک نام معتبر وارد کنید.",
+      "nameMinLength": "نام باید حداقل ۳ کاراکتر باشد.",
+      "nameMaxLength": "نام نمی‌تواند بیشتر از ۲۰ کاراکتر باشد.",
+      "generic": "مشکلی پیش آمد. لطفاً دوباره تلاش کنید."
+    },
+    "success": {
+      "welcome": "خوش آمدید، {{name}}!",
+      "saved": "تنظیمات شما با موفقیت ذخیره شد.",
+      "logout": "شما با موفقیت خارج شدید."
+    }
+  },
+  "navbar": {
+    "title": "داشبورد آب و هوا",
+    "searchLocation": "مکان مورد نظر را جستجو کنید",
+    "loading": "در حال بارگیری...",
+    "none": "هیچکدام",
+    "San Francisco": "سنفرنسیسکو",
+    "Tehran": "تهران",
+    "Berlin": "برلین",
+    "mode": "حالت نمایش",
+    "language": "تغییر زبان",
+    "light": "روشن",
+    "dark": "تاریک",
+    "persian": "فا",
+    "exit": "خروج"
+  },
+  "weather": {
+    "currentWeather": {
+      "San Francisco": "سنفرنسیسکو",
+      "Tehran": "تهران",
+      "Berlin": "برلین",
+      "high": "بیشینه",
+      "low": "کمینه",
+      "feels_like": "درجه احساس می شود"
+    },
+    "conditions": {
+      "Clear": "صاف",
+      "Clouds": "ابری",
+      "Rain": "بارانی",
+      "Drizzle": "نم‌نم باران",
+      "Thunderstorm": "رعد و برق",
+      "Snow": "برفی",
+      "Atmosphere": "مه"
+    },
+    "averageMonthlyTemperature": "میانگین دمای ماهانه",
+    "twoWeeksForecast": "پیش بینی 2 هفته",
+    "today": "امروز",
+    "noLocation": "هنوز موقعیتی انتخاب نکرده‌اید!",
+    "noData": "داده ای در دسترس نیست"
+  },
+  "footer": {
+    "main_text": "همه حقوق این سایت برای شرکت مهندسی نادین صدر آریا محفوظ است.",
+    "contact": "تماس با ما : info@nadin.ir"
+  },
+  "errors": {
+    "currentWeather": "دریافت اطلاعات آب و هوای فعلی با مشکل مواجه شد.",
+    "monthlyTemperature": "دریافت میانگین دمای ماهانه با مشکل مواجه شد.",
+    "twoWeeksForecast": "دریافت پیش‌بینی دو هفته آینده با مشکل مواجه شد.",
+    "generic": "دریافت اطلاعات آب و هوا با مشکل مواجه شد. لطفاً دوباره تلاش کنید."
+  }
+}

@@ -3,7 +3,7 @@ interface DailyWeatherDataType {
   temperature_2m_mean: (number | null)[];
 }
 
-const months = [
+const englishMonths = [
   "Jan",
   "Feb",
   "Mar",
@@ -19,7 +19,7 @@ const months = [
 ];
 
 export const getAvgMonthlyTemp = (dailyData: DailyWeatherDataType) => {
-  const monthlyData = months.map((month) => ({
+  const monthlyData = englishMonths.map((month) => ({
     month,
     total: 0,
     count: 0,
@@ -27,10 +27,9 @@ export const getAvgMonthlyTemp = (dailyData: DailyWeatherDataType) => {
 
   dailyData.time.forEach((date, index) => {
     const temperature = dailyData.temperature_2m_mean[index];
-
     if (temperature === null || temperature === undefined) return;
 
-    const monthIndex = new Date(`${date}T00:00:00`).getMonth();
+    const monthIndex = Number(date.slice(5, 7)) - 1;
 
     monthlyData[monthIndex].total += temperature;
     monthlyData[monthIndex].count++;

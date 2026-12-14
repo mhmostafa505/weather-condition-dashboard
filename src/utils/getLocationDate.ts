@@ -1,39 +1,74 @@
 interface GetLocationDatePropsType {
   timezoneOffset: number;
+  language: string;
 }
 
 export const getLocationDate = ({
   timezoneOffset,
+  language,
 }: GetLocationDatePropsType) => {
-  // Adjust current time based on the selected location's timezone
-  const locationDate = new Date(Date.now() + timezoneOffset * 1000);
+  // Convert UTC time to the location's local time
+  const localDate = new Date(Date.now() + timezoneOffset * 1000);
 
-  const day = locationDate.toLocaleString("en-US", {
+  const locale = language === "fa" ? "fa-IR-u-ca-persian-nu-latn" : "en-US";
+
+  const isPersian = language === "fa";
+
+  const dateOptions: Intl.DateTimeFormatOptions = {
+    timeZone: "UTC",
+  };
+
+  const day = new Intl.DateTimeFormat(locale, {
+    ...dateOptions,
     weekday: "long",
-    timeZone: "UTC",
-  });
+  }).format(localDate);
 
-  const dateDay = locationDate.getUTCDate();
+  const dateParts = new Intl.DateTimeFormat(locale, {
+    ...dateOptions,
+    day: "numeric",
+    month: isPersian ? "long" : "short",
+    year: "numeric",
+  }).formatToParts(localDate);
 
-  const dateMonth = locationDate.toLocaleString("en-US", {
-    month: "short",
-    timeZone: "UTC",
-  });
+  const getPart = (type: Intl.DateTimeFormatPartTypes) =>
+    dateParts.find((part) => part.type === type)?.value ?? "";
 
-  const dateYear = locationDate.getUTCFullYear();
+  // Local time
+  const hour = localDate.getUTCHours();
+  const minute = String(localDate.getUTCMinutes()).padStart(2, "0");
 
-  const time12 = locationDate.toLocaleString("en-US", {
-    hour: "numeric",
-    minute: "2-digit",
-    hour12: true,
-    timeZone: "UTC",
-  });
+  const hour12 = hour % 12 || 12;
+
+  let time12: string;
+
+  if (isPersian) {
+    let period: string;
+
+    if (hour >= 5 && hour < 11) {
+      period = "صبح";
+    } else if (hour >= 11 && hour < 15) {
+      period = "ظهر";
+    } else if (hour >= 15 && hour < 19) {
+      period = "عصر";
+    } else {
+      period = "شب";
+    }
+
+    time12 = `${hour12}:${minute} ${period}`;
+  } else {
+    time12 = new Intl.DateTimeFormat("en-US", {
+      ...dateOptions,
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+    }).format(localDate);
+  }
 
   return {
     day,
-    dateDay,
-    dateMonth,
-    dateYear,
+    dateDay: getPart("day"),
+    dateMonth: getPart("month"),
+    dateYear: getPart("year"),
     time12,
   };
 };

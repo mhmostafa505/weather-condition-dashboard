@@ -1,18 +1,14 @@
 import { useEffect } from "react";
 import toast from "react-hot-toast";
+import { useTranslation } from "react-i18next";
 import { LineChart, LineElement } from "@mui/x-charts/LineChart";
 import type { AnimatedLineProps } from "@mui/x-charts/LineChart";
 import { Box, Skeleton } from "@mui/material";
 import { useAvgDailyTempData } from "../hooks/useAvgDailyTempData";
 import { getAvgMonthlyTemp } from "../utils/getAvgMonthlyTemp";
 import { avgMonthlyTempResponsiveSx } from "../contents/avgMonthlyTempBoxContents";
-
-interface AvgMonthlyTempBoxPropsType {
-  location: string;
-  loading: boolean;
-  lat: number | null;
-  lon: number | null;
-}
+import { getLocalizedMonth } from "../utils/getLocalizedMonths";
+import type { HomeBoxesPropsType } from "../types/homeBoxesPropsType";
 
 const GradientLine = (props: AnimatedLineProps) => (
   <LineElement
@@ -28,19 +24,23 @@ const AvgMonthlyTempBox = ({
   loading,
   lat,
   lon,
-}: AvgMonthlyTempBoxPropsType) => {
+}: HomeBoxesPropsType) => {
   const {
     data: avgDailyTempData,
     isLoading: avgDailyTempLoading,
     isError: isAvgDailyTempError,
   } = useAvgDailyTempData(lat, lon);
 
+  const { t, i18n } = useTranslation();
+
+  const isRTL = i18n.resolvedLanguage === "fa";
+
   // Error Handling
   useEffect(() => {
     if (isAvgDailyTempError) {
-      toast.error("Something went wrong while fetching monthly temperatures!");
+      toast.error(t("errors.monthlyTemperature"));
     }
-  }, [isAvgDailyTempError]);
+  }, [isAvgDailyTempError, t]);
 
   const monthlyData = avgDailyTempData?.daily
     ? getAvgMonthlyTemp(avgDailyTempData.daily)
@@ -148,7 +148,7 @@ const AvgMonthlyTempBox = ({
         boxShadow: "0px 4px 10px 0px rgba(0,0,0,0.15)",
       }}
     >
-      You Haven't Selected Your Location!
+      {t("weather.noLocation")}
     </Box>
   ) : !avgDailyTempData ? (
     <Box
@@ -166,7 +166,7 @@ const AvgMonthlyTempBox = ({
         boxShadow: "0px 4px 10px 0px rgba(0,0,0,0.15)",
       }}
     >
-      Couldn't load weather data. Please try again.
+      {t("errors.generic")}
     </Box>
   ) : (
     <Box
@@ -183,80 +183,92 @@ const AvgMonthlyTempBox = ({
       }}
     >
       <h3 className="font-bold text-[18px] text-[#1B2767] dark:text-primary-text-dark mb-11">
-        Average Monthly Temperature
+        {t("weather.averageMonthlyTemperature")}
       </h3>
 
-      <LineChart
-        xAxis={[
-          {
-            data: monthlyData.map((item) => item.month),
-            scaleType: "point",
-            disableTicks: true,
-            disableLine: true,
-            offset: 15.5,
-            tickLabelStyle: {
-              fill: "var(--mui-palette-text-primary)",
-              fontSize: 12,
-              fontWeight: 500,
+      <Box dir="ltr">
+        <LineChart
+          xAxis={[
+            {
+              data: monthlyData.map((item) =>
+                getLocalizedMonth(item.month, i18n.resolvedLanguage ?? "en"),
+              ),
+              scaleType: "point",
+              disableTicks: true,
+              disableLine: true,
+              offset: 15.5,
+              tickLabelStyle: {
+                fill: "var(--mui-palette-text-primary)",
+                fontSize: 12,
+                fontWeight: 500,
+              },
             },
-          },
-        ]}
-        series={[
-          {
-            id: "temperature",
-            data: monthlyData.map((item) => item.average),
-            showMark: false,
-            curve: "linear",
-            valueFormatter: (value) =>
-              value === null ? "No data" : `${value}°C`,
-          },
-        ]}
-        yAxis={[
-          {
-            disableTicks: true,
-            disableLine: true,
-            offset: 22.5,
-            tickLabelStyle: {
-              fill: "var(--mui-palette-text-primary)",
-              fontSize: 12,
-              fontWeight: 500,
+          ]}
+          series={[
+            {
+              id: "temperature",
+              data: monthlyData.map((item) => item.average),
+              showMark: false,
+              curve: "linear",
+              valueFormatter: (value) =>
+                value === null ? t("weather.noData") : `${value}°C`,
             },
-            valueFormatter: (value: number) => `${value}°C`,
-          },
-        ]}
-        height={180}
-        grid={{ horizontal: true }}
-        slots={{
-          line: GradientLine,
-        }}
-        sx={{
-          "& .MuiChartsGrid-line": {
-            stroke: "#AFBCC4",
-            strokeDasharray: "4 4",
-            strokeWidth: 1,
-          },
-          "& .MuiLineElement-root": {
-            strokeWidth: 3,
-          },
+          ]}
+          yAxis={[
+            {
+              position: isRTL ? "right" : "left",
+              disableTicks: true,
+              disableLine: true,
+              offset: 22.5,
+              tickLabelStyle: {
+                fill: "var(--mui-palette-text-primary)",
+                fontSize: 12,
+                fontWeight: 500,
+              },
+              valueFormatter: (value: number) => `${value}°C`,
+            },
+          ]}
+          height={180}
+          grid={{ horizontal: true }}
+          slots={{
+            line: GradientLine,
+          }}
+          sx={{
+            "& .MuiChartsGrid-line": {
+              stroke: "#AFBCC4",
+              strokeDasharray: "4 4",
+              strokeWidth: 1,
+            },
+            "& .MuiLineElement-root": {
+              strokeWidth: 3,
+            },
 
-          // Move month labels down
-          "& .MuiChartsAxis-bottom .MuiChartsAxis-tickLabel": {
-            transform: "translateY(15.5px)",
-          },
+            // Move month labels down
+            "& .MuiChartsAxis-bottom .MuiChartsAxis-tickLabel": {
+              transform: "translateY(15.5px)",
+            },
 
-          // Move temperature labels to the left
-          "& .MuiChartsAxis-left .MuiChartsAxis-tickLabel": {
-            transform: "translateX(-22.5px)",
-          },
-        }}
-      >
-        <defs>
-          <linearGradient id="temperatureGradient" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="#4CDFE8" />
-            <stop offset="100%" stopColor="#7947F7" />
-          </linearGradient>
-        </defs>
-      </LineChart>
+            // Move temperature labels to the left
+            [`& .MuiChartsAxis-${isRTL ? "right" : "left"} .MuiChartsAxis-tickLabel`]:
+              {
+                transform: `translateX(${isRTL ? "-44.5px" : "-22.5px"})`,
+              },
+          }}
+        >
+          <defs>
+            <linearGradient
+              id="temperatureGradient"
+              x1="0"
+              y1="0"
+              x2="1"
+              y2="0"
+            >
+              <stop offset="0%" stopColor="#4CDFE8" />
+              <stop offset="100%" stopColor="#7947F7" />
+            </linearGradient>
+          </defs>
+        </LineChart>
+      </Box>
     </Box>
   );
 };

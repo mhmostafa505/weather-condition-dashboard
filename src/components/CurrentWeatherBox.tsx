@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import toast from "react-hot-toast";
+import { useTranslation } from "react-i18next";
 import { Box, Skeleton } from "@mui/material";
 import LocationPinIcon from "@mui/icons-material/LocationPin";
 import { useCurrentWeatherData } from "../hooks/useCurrentWeatherData";
@@ -8,20 +9,14 @@ import { getLocationDate } from "../utils/getLocationDate";
 import { getDailyTemperatures } from "../utils/getDailyTemps";
 import { imageUrl } from "../utils/chooseWeatherImage";
 import { currentWeatherResponsiveSx } from "../contents/currentWeatherBoxContents";
-
-interface CurrentWeatherBoxPropsType {
-  location: string;
-  loading: boolean;
-  lat: number | null;
-  lon: number | null;
-}
+import type { HomeBoxesPropsType } from "../types/homeBoxesPropsType";
 
 const CurrentWeatherBox = ({
   location,
   loading,
   lat,
   lon,
-}: CurrentWeatherBoxPropsType) => {
+}: HomeBoxesPropsType) => {
   const {
     data: currentWeatherData,
     isLoading: currentWeatherDataLoading,
@@ -33,16 +28,36 @@ const CurrentWeatherBox = ({
     isError: isThreeHourlyForecastError,
   } = useThreeHourlyForecast(lat, lon);
 
+  const { t, i18n } = useTranslation();
+
+  // Weather Condition Name
+  const getWeatherConditionLabel = (condition: string) => {
+    return t(`weather.conditions.${condition}`, {
+      defaultValue: condition,
+    });
+  };
+
+  const weatherConditionLabel = getWeatherConditionLabel(
+    currentWeatherData?.weather?.[0]?.main ?? "Clouds",
+  );
+
   // Weather Condition Image
-  const weatherCondition = currentWeatherData?.weather?.[0]?.main ?? "Clouds";
+  const { name: imageAlt, url } = imageUrl(
+    currentWeatherData?.weather?.[0]?.main,
+  );
 
-  const { name: imageAlt, url } = imageUrl(weatherCondition);
-
+  // Timezone
   const timezoneOffset = currentWeatherData?.timezone;
 
   const locationDate =
-    timezoneOffset !== undefined ? getLocationDate({ timezoneOffset }) : null;
+    timezoneOffset !== undefined
+      ? getLocationDate({
+          timezoneOffset,
+          language: i18n.resolvedLanguage ?? "en",
+        })
+      : null;
 
+  // Temperature
   const { minTemp, maxTemp } =
     threeHourlyForecastData && timezoneOffset !== undefined
       ? getDailyTemperatures({
@@ -51,12 +66,16 @@ const CurrentWeatherBox = ({
         })
       : { minTemp: null, maxTemp: null };
 
+  const getLocationLabel = (name: string) => {
+    return t(`weather.currentWeather.${name}`, { defaultValue: name });
+  };
+
   // Error Handling
   useEffect(() => {
     if (isCurrentWeatherError || isThreeHourlyForecastError) {
-      toast.error("Something went wrong while fetching weather data!");
+      toast.error(t("errors.currentWeather"));
     }
-  }, [isCurrentWeatherError, isThreeHourlyForecastError]);
+  }, [isCurrentWeatherError, isThreeHourlyForecastError, t]);
 
   return loading ||
     currentWeatherDataLoading ||
@@ -178,7 +197,7 @@ const CurrentWeatherBox = ({
         boxShadow: "0px 4px 10px 0px rgba(0,0,0,0.15)",
       }}
     >
-      You Haven't Selected Your Location!
+      {t("weather.noLocation")}
     </Box>
   ) : !currentWeatherData ? (
     <Box
@@ -194,7 +213,7 @@ const CurrentWeatherBox = ({
         boxShadow: "0px 4px 10px 0px rgba(0,0,0,0.15)",
       }}
     >
-      Couldn't load weather data. Please try again.
+      {t("errors.generic")}
     </Box>
   ) : (
     <Box
@@ -231,8 +250,8 @@ const CurrentWeatherBox = ({
             borderRadius: "50px",
           }}
         >
-          <LocationPinIcon className="mr-2" />
-          {location}
+          <LocationPinIcon className="mr-2 rtl:ml-1 rtl:mr-0" />
+          {getLocationLabel(location)}
         </Box>
 
         {/* Date */}
@@ -240,7 +259,8 @@ const CurrentWeatherBox = ({
           <h2 className="font-medium text-2xl sm:text-[32px] text-primary-text-light dark:text-primary-text-dark">
             {locationDate?.day}
           </h2>
-          <div className="flex items-center gap-5 text-primary-text-light dark:text-primary-text-dark">
+
+          <div className="flex rtl:flex-row-reverse items-center gap-5 text-primary-text-light dark:text-primary-text-dark">
             <p className="text-sm sm:text-base">
               {locationDate?.dateDay} {locationDate?.dateMonth},{" "}
               {locationDate?.dateYear}
@@ -251,22 +271,34 @@ const CurrentWeatherBox = ({
 
         {/* Temperature */}
         <div className="flex flex-col items-start justify-center gap-1">
-          <h2 className="font-medium text-3xl sm:text-[40px] text-primary-text-light dark:text-primary-text-dark">
-            {currentWeatherData.main.temp} &deg;C
+          <h2 className="flex items-center gap-1 rtl:flex-row-reverse font-medium text-3xl sm:text-[40px] text-primary-text-light dark:text-primary-text-dark">
+            <span dir="ltr">{currentWeatherData.main.temp}</span>{" "}
+            <span dir="ltr">&deg;C</span>
           </h2>
+
           <div className="flex items-center gap-5 text-primary-text-light dark:text-primary-text-dark text-sm sm:text-base">
             {/* Max Temp */}
             {maxTemp !== null ? (
-              <p>High: {maxTemp.toFixed(1)}</p>
+              <p>
+                {t("weather.currentWeather.high")}: {maxTemp.toFixed(1)}
+              </p>
             ) : (
-              <p>High: {currentWeatherData.main.temp_max}</p>
+              <p>
+                {t("weather.currentWeather.high")}:{" "}
+                {currentWeatherData.main.temp_max}
+              </p>
             )}
 
             {/* Min Temp */}
             {minTemp !== null ? (
-              <p>Low: {minTemp.toFixed(1)}</p>
+              <p>
+                {t("weather.currentWeather.low")}: {minTemp.toFixed(1)}
+              </p>
             ) : (
-              <p>Low: {currentWeatherData.main.temp_min}</p>
+              <p>
+                {t("weather.currentWeather.low")}:{" "}
+                {currentWeatherData.main.temp_min}
+              </p>
             )}
           </div>
         </div>
@@ -281,10 +313,14 @@ const CurrentWeatherBox = ({
         />
         <div>
           <h2 className="text-xl sm:text-[32px] text-primary-text-light dark:text-primary-text-dark mb-2 text-center sm:text-start">
-            {currentWeatherData.weather[0].main}
+            {weatherConditionLabel}
           </h2>
-          <h4 className="text-sm sm:text-base text-primary-text-light dark:text-primary-text-dark">
-            Feels Like {currentWeatherData.main.feels_like}
+
+          <h4
+            className={`flex items-center gap-1 text-sm sm:text-base text-primary-text-light dark:text-primary-text-dark ${i18n.resolvedLanguage === "fa" ? "flex-row-reverse" : "flex-row"}`}
+          >
+            <span>{t("weather.currentWeather.feels_like")}</span>
+            <bdi dir="ltr">{currentWeatherData.main.feels_like}</bdi>
           </h4>
         </div>
       </div>
